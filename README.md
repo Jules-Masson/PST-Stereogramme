@@ -27,3 +27,8 @@ L'objectif de ce projet est de vulgariser et d'expérimenter le fonctionnement o
 1. Cloner le dépôt :
    ```bash
    git clone [https://github.com/Jules-Masson/PST-Stereogramme.git](https://github.com/Jules-Masson/PST-Stereogramme.git)
+    ```
+   
+## Équipe du projet (PST — ESIEA)
+
+* **[Quentin Ribule]** **[Axel Play]** **[Thomas Mellier]** **[Jules Masson]** — Développement Web & Interface | [Portfolio](https://masson-portefolio.alwaysdata.net/)
