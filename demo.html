@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Demo</title>
+</head>
+<body>
+    <div class="container">
+        <nav>
+            <div class="logo">
+                <a href="https://www.esiea.fr/" class="esiea">
+                    <img src="img/logo.png">
+                </a>
+            </div>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="demo.html">Demo</a></li>   
+                <li><a href="solveur.html">Visualiseur</a></li>
+                <li><a href="about-us.html">About us</a></li>
+            </ul>
+        </nav>
+        <div class="site-container">
+            <p>Créez votre propre stéréogramme en quelques clics ! </p>
+            <h4>
+                <br>Sélectionnez un motif et une forme à cacher, puis testez votre capacité à révéler l'image 3D dissimulée.
+            </h4>
+            <h6>
+            </h6>
+            <div class="carousel-container">
+                <button class="carousel-btn prev" data-carousel="pattern">&#8249;</button>
+                <div class="pattern carousel">
+                    <img src="img/blue.jpg" class="pattern selected" data-index="0">
+                    <img src="img/brown.jpg" class="pattern" data-index="1">
+                    <img src="img/red.jpg" class="pattern" data-index="2">
+                    <img src="img/tiger.jpg" class="pattern" data-index="3">
+                </div>
+                <button class="carousel-btn next" data-carousel="pattern">&#8250;</button>
+            </div>
+            <div class="upload-container">
+                    <img id="pattern-preview" class="upload-preview" style="display:none;"> 
+                    <label for="pattern-upload" class="upload-btn">Uploader mon propre motif</label>
+                    <input type="file" id="pattern-upload" accept="image/*" hidden>
+                    <span id="pattern-filename"></span>
+            </div>
+            <h6>
+            </h6>
+            <div class="carousel-container">
+                <button class="carousel-btn prev" data-carousel="mask">&#8249;</button>
+                <div class="mask carousel">
+                    <img src="img/shark.jpg" class="mask selected" data-index="0">
+                    <img src="img/banana.jpg" class="mask" data-index="1">
+                    <img src="img/witch.jpg" class="mask" data-index="2">
+                    <img src="img/skull.jpg" class="mask" data-index="3">
+                    <img src="img/horse.jpg" class="mask" data-index="4">
+
+                </div>
+                <button class="carousel-btn next" data-carousel="mask">&#8250;</button>
+            </div>
+            <div class="upload-container">
+                <img id="mask-preview" class="upload-preview" style="display:none;"> 
+                <label for="mask-upload" class="upload-btn">Uploader ma propre forme</label>
+                <input type="file" id="mask-upload" accept="image/*" hidden>
+                <span id="mask-filename"></span>
+            </div>
+
+            <div class="row">
+                <a href="#" id="generate-btn">Générer le stéréogramme <span>&#x27f6;</span></a>
+            </div>
+
+            <div class="wiki"></div>
+            <br><br><br><br><br><br><br><br><br><br><br>
+        </div>
+
+    </div>
+    <script src="scipt.js"></script>
+    <script>
+        // Convertit un fichier en chaîne base64 (data URL), utilisable sur n'importe quelle page
+        function fileToDataURL(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        document.getElementById("generate-btn").addEventListener("click", async function(e) {
+            e.preventDefault();
+            const patternSelected = document.querySelector(".pattern.carousel img.selected");
+            const maskSelected = document.querySelector(".mask.carousel img.selected");
+            const patternUpload = document.getElementById("pattern-upload");
+            const maskUpload = document.getElementById("mask-upload");
+
+            let patternSrc = patternSelected ? patternSelected.getAttribute("src").split("/").pop() : "blue.jpg";
+            let maskSrc = maskSelected ? maskSelected.getAttribute("src").split("/").pop() : "shark.jpg";
+            let patternIsBlob = false;
+            let maskIsBlob = false;
+
+            try {
+                // Si un fichier pattern a été uploadé, on le convertit en base64 (survit au changement de page)
+                if (patternUpload.files.length > 0) {
+                    patternSrc = await fileToDataURL(patternUpload.files[0]);
+                    patternIsBlob = true;
+                }
+
+                // Si un fichier mask a été uploadé, on le convertit en base64
+                if (maskUpload.files.length > 0) {
+                    maskSrc = await fileToDataURL(maskUpload.files[0]);
+                    maskIsBlob = true;
+                }
+
+                try {
+                    sessionStorage.setItem("patternSrc", patternSrc);
+                    sessionStorage.setItem("maskSrc", maskSrc);
+                    sessionStorage.setItem("patternIsBlob", String(patternIsBlob));
+                    sessionStorage.setItem("maskIsBlob", String(maskIsBlob));
+                } catch (storageErr) {
+                    if (patternIsBlob || maskIsBlob) {
+                        throw storageErr;
+                    }
+                }
+
+                const params = new URLSearchParams();
+                if (!patternIsBlob) params.set("pattern", patternSrc);
+                if (!maskIsBlob) params.set("mask", maskSrc);
+                const query = params.toString();
+                window.location.href = query ? `stereograme.html?${query}` : "stereograme.html";
+            } catch (err) {
+                alert("Impossible d'enregistrer l'image sélectionnée (fichier trop volumineux ?). Essayez avec une image plus légère.");
+            }
+        });
+    </script>
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>Navigation</h3>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="demo.html">Demo</a></li>
+                    <li><a href="solveur.html">Visualiseur</a></li>
+                    <li><a href="about-us.html">About us</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Contact</h3>
+                <p>ESIEA - École d'ingénieurs</p>
+                <p>contact@esiea.fr</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 ESIEA - Tous droits réservés</p>
+        </div>
+    </footer>
+
+</body>
+</html>

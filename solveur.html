@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Solveur</title>
+</head>
+<body>
+    <div class="container">
+        <nav>
+            <div class="logo">
+                <a href="https://www.esiea.fr/" class="esiea">
+                    <img src="img/logo.png">
+                </a>
+            </div>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="demo.html">Demo</a></li>
+                <li><a href="solveur.html">Visualiseur</a></li>
+                <li><a href="about-us.html">About us</a></li>
+            </ul>
+        </nav>
+
+        <div class="site-container">
+            <p>Visualiseur</p>
+            <h4>Visualisez les étapes</h4>
+        </div>
+
+        <div class="solver-section">
+            <div class="solver-layers">
+                <img id="layer1" src="img/stereogram.jpg" alt="heatmap">
+                <img id="layer2" src="img/cube.jpg" alt="forme">
+                <div class="fixation-points">
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                </div>
+            </div>
+
+            <p class="solver-label" id="solver-label">0 %</p>
+
+            <!-- Les boutons sont créés par le script -->
+            <div class="solver-steps" id="solver-steps"></div>
+        </div>
+
+        <br><br><br>
+    </div>
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>Navigation</h3>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="demo.html">Demo</a></li>
+                    <li><a href="solveur.html">Visualiseur</a></li>
+                    <li><a href="about-us.html">About us</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Contact</h3>
+                <p>ESIEA - École d'ingénieurs</p>
+                <p>contact@esiea.fr</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 ESIEA - Tous droits réservés</p>
+        </div>
+    </footer>
+
+    <script src="script-solveur.js"></script>
+      
+</body>
+</html>

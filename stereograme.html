@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Stéréogramme généré</title>
+</head>
+<body>
+    <div class="container">
+        <nav>
+            <div class="logo">
+                <a href="https://www.esiea.fr/" class="esiea">
+                    <img src="img/logo.png">
+                </a>
+            </div>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="demo.html">Demo</a></li>
+                <li><a href="solveur.html">Visualiseur</a></li>
+                <li><a href="about-us.html">About us</a></li>
+            </ul>
+        </nav>
+
+        <div class="site-container">
+            <p>Votre stéréogramme</p>
+            <h4 id="subtitle">Génération en cours...</h4>
+
+            <div id="loading"> Génération du stéréogramme...</div>
+            <div id="error" style="display:none;">erreur <span id="error-msg"></span></div>
+            <img id="result-img" style="display:none;">
+
+            <a href="demo.html" class="back-btn">← Retour à la démo</a> <br><br>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>Navigation</h3>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="demo.html">Demo</a></li>
+                    <li><a href="solveur.html">Visualiseur</a></li>
+                    <li><a href="about-us.html">About us</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Contact</h3>
+                <p>ESIEA - École d'ingénieurs</p>
+                <p>contact@esiea.fr</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 ESIEA - Tous droits réservés</p>
+        </div>
+    </footer>
+
+    <script src="builtin-images.js"></script>
+    <script src="strereogramtypesheet.js"></script>
+    <script>
+        async function generateAndDisplay(patternUrl, depthUrl) {
+            const pattern = await loadImage(patternUrl);
+            if (!pattern) throw new Error("Impossible de charger le motif");
+
+            const depthOriginal = await loadImage(depthUrl);
+            if (!depthOriginal) throw new Error("Impossible de charger la forme");
+
+            const depth = createWiderDepth(depthOriginal, pattern.width);
+            const stereo = generateStereogram(pattern, depth);
+
+            const canvas = document.createElement("canvas");
+            canvas.width = stereo.width;
+            canvas.height = stereo.height;
+            const ctx = canvas.getContext("2d");
+
+            ctx.putImageData(new ImageData(stereo.data, stereo.width, stereo.height), 0, 0);
+
+            return canvas.toDataURL("image/jpeg", 0.95);
+        }
+
+        function resolveImageUrl(srcRaw, isBlob) {
+            if (isBlob || srcRaw.startsWith("data:") || srcRaw.startsWith("blob:")) {
+                return srcRaw;
+            }
+            if (window.BUILTIN_IMAGES && window.BUILTIN_IMAGES[srcRaw]) {
+                return window.BUILTIN_IMAGES[srcRaw];
+            }
+            return `img/${srcRaw}`;
+        }
+
+        // Récupération des choix depuis l'URL (prioritaire pour les images intégrées) ou sessionStorage (uploads)
+        const urlParams = new URLSearchParams(window.location.search);
+        let patternSrcRaw = urlParams.get("pattern");
+        let maskSrcRaw = urlParams.get("mask");
+        let patternIsBlob = false;
+        let maskIsBlob = false;
+
+        try {
+            if (!patternSrcRaw) {
+                patternSrcRaw = sessionStorage.getItem("patternSrc");
+                patternIsBlob = sessionStorage.getItem("patternIsBlob") === "true";
+            }
+            if (!maskSrcRaw) {
+                maskSrcRaw = sessionStorage.getItem("maskSrc");
+                maskIsBlob = sessionStorage.getItem("maskIsBlob") === "true";
+            }
+        } catch (e) {
+            // sessionStorage peut être indisponible en mode file:// strict
+        }
+
+        const loading = document.getElementById("loading");
+        const error = document.getElementById("error");
+        const errorMsg = document.getElementById("error-msg");
+        const resultImg = document.getElementById("result-img");
+        const subtitle = document.getElementById("subtitle");
+
+        if (!patternSrcRaw || !maskSrcRaw) {
+            loading.style.display = "none";
+            error.style.display = "block";
+            errorMsg.textContent = "Aucun pattern ou mask sélectionné. Retourne sur la démo.";
+        } else {
+            const patternUrl = resolveImageUrl(patternSrcRaw, patternIsBlob);
+            const maskUrl = resolveImageUrl(maskSrcRaw, maskIsBlob);
+
+            generateAndDisplay(patternUrl, maskUrl)
+                .then(dataUrl => {
+                    loading.style.display = "none";
+                    resultImg.src = dataUrl;
+                    resultImg.style.display = "block";
+                    subtitle.textContent = "Regardez derrière l'écran pour voir l'image 3D !";
+                })
+                .catch(err => {
+                    loading.style.display = "none";
+                    error.style.display = "block";
+                    errorMsg.textContent = err.name === "SecurityError"
+                        ? "Ouvrez le site via un serveur local (ex: http://localhost:5500) plutôt qu'en fichier direct."
+                        : err.message;
+                });
+        }
+    </script>
+</body>
+</html>
