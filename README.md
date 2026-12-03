@@ -31,4 +31,4 @@ L'objectif de ce projet est de vulgariser et d'expérimenter le fonctionnement o
    
 ## Équipe du projet (PST — ESIEA)
 
-* **[Quentin Ribule]** **[Axel Play]** **[Thomas Mellier]** **[Jules Masson]** — Développement Web & Interface | [Portfolio](https://masson-portefolio.alwaysdata.net/)
+* **Quentin Ribule - Axel Play - Thomas Mellier - Jules Masson**
